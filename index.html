@@ -1,203 +1,565 @@
+
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>RENTEDVILA - Room Rental Platform</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #eef5ff;
-      color: #17345c;
-    }
-    header {
-      background: #155eef;
-      color: white;
-      padding: 20px;
-      text-align: center;
-    }
-    header h1 { margin: 0; font-size: 28px; }
-    header p { margin-bottom: 0; }
-    main {
-      max-width: 440px;
-      margin: 35px auto;
-      padding: 20px;
-    }
-    .card {
-      background: white;
-      padding: 25px;
-      border-radius: 16px;
-      box-shadow: 0 5px 22px #163d6b18;
-    }
-    h2 { text-align: center; }
-    input, select, button {
-      width: 100%;
-      padding: 13px;
-      margin: 9px 0;
-      border-radius: 8px;
-      font-size: 16px;
-    }
-    input, select {
-      border: 1px solid #cbd8eb;
-    }
-    button {
-      border: 0;
-      background: #155eef;
-      color: white;
-      font-weight: bold;
-      cursor: pointer;
-    }
-    button.secondary { background: #dceaff; color: #155eef; }
-    #message { text-align: center; line-height: 1.5; }
-    #account { display: none; text-align: center; }
-    footer { text-align: center; padding: 20px; color: #60738f; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RENTEDVILA - Room Rentals</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+  --gold: #B89552;
+  --gold-light: #E8D19A;
+  --black: #111111;
+  --ivory: #FAF5E9;
+  --white: #FFFFFF;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--ivory);
+  color: var(--black);
+  font-family: Arial, sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 25px 15px;
+}
+
+.container {
+  width: 100%;
+  max-width: 440px;
+  text-align: center;
+}
+
+/* LOGO */
+
+.logo-area {
+  margin-bottom: 42px;
+}
+
+.logo {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 90px;
+  cursor: pointer;
+  overflow: visible;
+}
+
+.letter {
+  display: inline-block;
+  font-size: clamp(27px, 8vw, 49px);
+  font-weight: 900;
+  margin: 0 1px;
+  opacity: 0;
+
+  background: linear-gradient(
+    135deg,
+    #80652F,
+    #E8D19A,
+    #B89552,
+    #755725
+  );
+
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+
+  filter: drop-shadow(1px 3px 2px #00000025);
+  transform: translateY(-450px) rotate(25deg);
+}
+
+.letter.drop {
+  animation: fall 1s cubic-bezier(.2,.8,.3,1.25) forwards;
+}
+
+@keyframes fall {
+  0% {
+    opacity: 0;
+    transform: translateY(-450px) rotate(25deg);
+  }
+
+  65% {
+    opacity: 1;
+    transform: translateY(14px) rotate(-8deg);
+  }
+
+  82% {
+    transform: translateY(-7px) rotate(4deg);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0) rotate(0);
+  }
+}
+
+.tagline {
+  margin-top: 15px;
+  color: #343434;
+  font-size: 10px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  line-height: 1.8;
+}
+
+/* BUTTONS */
+
+.button-area {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  margin: 25px 0;
+}
+
+.main-btn {
+  border: 1px solid var(--gold);
+  background: var(--black);
+  color: var(--white);
+  padding: 14px 25px;
+  border-radius: 30px;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  min-width: 125px;
+  opacity: 0;
+  animation-duration: .9s;
+  animation-fill-mode: forwards;
+  transition: .25s;
+}
+
+.login-button {
+  animation-name: enterLeft;
+}
+
+.signup-button {
+  animation-name: enterRight;
+}
+
+@keyframes enterLeft {
+  from {
+    opacity: 0;
+    transform: translate(-180px, -100px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+}
+
+@keyframes enterRight {
+  from {
+    opacity: 0;
+    transform: translate(180px, 100px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+}
+
+.main-btn:hover {
+  background: var(--gold);
+  color: var(--black);
+  transform: scale(1.05);
+}
+
+/* FORMS */
+
+.auth-box {
+  display: none;
+  background: var(--white);
+  padding: 27px 22px;
+  border: 1px solid #E2D5B8;
+  border-radius: 18px;
+  box-shadow: 0 10px 35px #00000012;
+  text-align: left;
+  animation: formAppear .4s ease;
+}
+
+.auth-box.active {
+  display: block;
+}
+
+@keyframes formAppear {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.auth-box h2 {
+  text-align: center;
+  margin-top: 0;
+  color: var(--black);
+  font-size: 23px;
+}
+
+.auth-box label {
+  display: block;
+  font-size: 13px;
+  font-weight: bold;
+  margin: 15px 0 7px;
+}
+
+.auth-box input {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #D8D0C0;
+  border-radius: 9px;
+  outline: none;
+  font-size: 14px;
+  background: #FFFEFC;
+}
+
+.auth-box input:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 2px #B8955220;
+}
+
+.submit-btn {
+  width: 100%;
+  padding: 14px;
+  margin-top: 22px;
+  background: var(--black);
+  color: var(--white);
+  border: 1px solid var(--gold);
+  border-radius: 25px;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.submit-btn:hover {
+  background: var(--gold);
+  color: var(--black);
+}
+
+.back-btn {
+  display: block;
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: #755725;
+  margin-top: 16px;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.message {
+  margin-top: 15px;
+  font-size: 13px;
+  text-align: center;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.footer {
+  margin-top: 35px;
+  color: #777;
+  font-size: 11px;
+}
+
+@media (max-width: 380px) {
+  .button-area {
+    gap: 8px;
+  }
+
+  .main-btn {
+    min-width: 110px;
+    padding: 13px 16px;
+  }
+
+  .tagline {
+    letter-spacing: 1px;
+    font-size: 9px;
+  }
+}
+</style>
 </head>
+
 <body>
-  <header>
-    <h1>RENTEDVILA</h1>
-    <p>ROOM RENTAL PLATFORM</p>
-  </header>
 
-  <main>
-    <section class="card" id="authCard">
-      <h2 id="formTitle">Create Account</h2>
+<div class="container">
 
-      <form id="authForm">
-        <input id="fullName" type="text" placeholder="Full Name">
-        <select id="role">
-          <option value="student">Student</option>
-          <option value="owner">Property Owner</option>
-        </select>
-        <input id="email" type="email" placeholder="Email Address" required>
-        <input id="password" type="password" placeholder="Password" required>
-        <button type="submit" id="submitBtn">Sign Up</button>
-      </form>
+  <div class="logo-area">
+    <div class="logo" id="logo" title="Click to replay animation">
+      <span class="letter">R</span>
+      <span class="letter">E</span>
+      <span class="letter">N</span>
+      <span class="letter">T</span>
+      <span class="letter">E</span>
+      <span class="letter">D</span>
+      <span class="letter">V</span>
+      <span class="letter">I</span>
+      <span class="letter">L</span>
+      <span class="letter">A</span>
+    </div>
 
-      <button class="secondary" id="switchBtn" type="button">
-        Already have an account? Login
+    <div class="tagline">
+      ROOM • RENTALS • STUDENTS • FAMILIES
+    </div>
+  </div>
+
+  <div class="button-area" id="buttonArea">
+    <button class="main-btn login-button"
+      onclick="showForm('login')">
+      LOGIN
+    </button>
+
+    <button class="main-btn signup-button"
+      onclick="showForm('signup')">
+      SIGN UP
+    </button>
+  </div>
+
+  <!-- LOGIN FORM -->
+
+  <div class="auth-box" id="loginForm">
+    <h2>Welcome Back</h2>
+
+    <form id="loginSubmit">
+      <label for="loginEmail">Email Address</label>
+      <input
+        id="loginEmail"
+        type="email"
+        placeholder="Enter your email"
+        autocomplete="email"
+        required
+      >
+
+      <label for="loginPassword">Password</label>
+      <input
+        id="loginPassword"
+        type="password"
+        placeholder="Enter your password"
+        autocomplete="current-password"
+        required
+      >
+
+      <button class="submit-btn" type="submit">
+        LOGIN
       </button>
-      <button class="secondary" id="resetBtn" type="button">
-        Forgot Password?
+    </form>
+
+    <div class="message" id="loginMessage"></div>
+
+    <button class="back-btn" onclick="goBack()">
+      ← Back
+    </button>
+  </div>
+
+  <!-- SIGNUP FORM -->
+
+  <div class="auth-box" id="signupForm">
+    <h2>Create Account</h2>
+
+    <form id="signupSubmit">
+      <label for="fullName">Full Name</label>
+      <input
+        id="fullName"
+        type="text"
+        placeholder="Enter your full name"
+        autocomplete="name"
+        required
+      >
+
+      <label for="signupEmail">Email Address</label>
+      <input
+        id="signupEmail"
+        type="email"
+        placeholder="Enter your email"
+        autocomplete="email"
+        required
+      >
+
+      <label for="signupPassword">Password</label>
+      <input
+        id="signupPassword"
+        type="password"
+        placeholder="Create a password (min 6 characters)"
+        autocomplete="new-password"
+        minlength="6"
+        required
+      >
+
+      <button class="submit-btn" type="submit">
+        CREATE ACCOUNT
       </button>
-      <p id="message"></p>
-    </section>
+    </form>
 
-    <section class="card" id="account">
-      <h2>Welcome to RENTEDVILA!</h2>
-      <p id="userInfo"></p>
-      <button id="logoutBtn">Logout</button>
-    </section>
-  </main>
+    <div class="message" id="signupMessage"></div>
 
-  <footer>© 2026 RENTEDVILA</footer>
+    <button class="back-btn" onclick="goBack()">
+      ← Back
+    </button>
+  </div>
 
-  <script>
-    const SUPABASE_URL = "https://nktqxewtbueyxzlvjuym.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_ENJUu-R6S2ru0S_WDY4zig_QToo3PVM";
+  <div class="footer">
+    © 2026 RENTEDVILA. All Rights Reserved.
+  </div>
 
-    const db = window.supabase.createClient(
-      SUPABASE_URL,
-      SUPABASE_KEY
-    );
+</div>
 
-    let isLogin = false;
+<script>
+/* SUPABASE CONNECTION */
 
-    const form = document.getElementById("authForm");
-    const message = document.getElementById("message");
+const SUPABASE_URL =
+  "https://nktqxewtbueyxzlvjuym.supabase.co";
 
-    document.getElementById("switchBtn").onclick = () => {
-      isLogin = !isLogin;
-      document.getElementById("formTitle").textContent =
-        isLogin ? "Login" : "Create Account";
-      document.getElementById("submitBtn").textContent =
-        isLogin ? "Login" : "Sign Up";
-      document.getElementById("fullName").style.display =
-        isLogin ? "none" : "block";
-      document.getElementById("role").style.display =
-        isLogin ? "none" : "block";
-      document.getElementById("switchBtn").textContent =
-        isLogin ? "Create a new account" : "Already have an account? Login";
-      message.textContent = "";
-    };
+const SUPABASE_KEY =
+  "sb_publishable_ENJUu-L6R2Su0W_SDY4zig_QToo3PVM";
 
-    form.onsubmit = async (event) => {
-      event.preventDefault();
-      message.textContent = "Please wait...";
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
 
-      const email = document.getElementById("email").value.trim();
-      const password = document.getElementById("password").value;
-      const fullName = document.getElementById("fullName").value.trim();
-      const role = document.getElementById("role").value;
+/* LOGO ANIMATION */
 
-      let result;
+const logo = document.getElementById("logo");
+const letters = document.querySelectorAll(".letter");
 
-      if (isLogin) {
-        result = await db.auth.signInWithPassword({
-          email, password
-        });
-      } else {
-        result = await db.auth.signUp({
-          email,
-          password,
-          options: {
-            data: {
-              full_name: fullName,
-              role: role
-            }
-          }
-        });
+function playLogoAnimation() {
+  letters.forEach(letter => {
+    letter.classList.remove("drop");
+    letter.style.opacity = "0";
+  });
+
+  void logo.offsetWidth;
+
+  letters.forEach((letter, index) => {
+    setTimeout(() => {
+      letter.classList.add("drop");
+    }, index * 180);
+  });
+}
+
+window.addEventListener("load", playLogoAnimation);
+logo.addEventListener("click", playLogoAnimation);
+
+/* SHOW FORMS */
+
+function showForm(type) {
+  document.getElementById("buttonArea").style.display = "none";
+
+  document.getElementById("loginForm").classList.remove("active");
+  document.getElementById("signupForm").classList.remove("active");
+
+  if (type === "login") {
+    document.getElementById("loginForm").classList.add("active");
+  } else {
+    document.getElementById("signupForm").classList.add("active");
+  }
+}
+
+function goBack() {
+  document.getElementById("loginForm").classList.remove("active");
+  document.getElementById("signupForm").classList.remove("active");
+
+  document.getElementById("buttonArea").style.display = "flex";
+
+  document.getElementById("loginMessage").textContent = "";
+  document.getElementById("signupMessage").textContent = "";
+}
+
+/* SIGN UP */
+
+document.getElementById("signupSubmit")
+.addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  const button = this.querySelector("button[type='submit']");
+  const message = document.getElementById("signupMessage");
+
+  const fullName = document.getElementById("fullName").value.trim();
+  const email = document.getElementById("signupEmail").value.trim();
+  const password = document.getElementById("signupPassword").value;
+
+  button.disabled = true;
+  button.textContent = "PLEASE WAIT...";
+  message.textContent = "";
+
+  try {
+    const { data, error } = await supabaseClient.auth.signUp({
+      email: email,
+      password: password,
+      options: {
+        data: {
+          full_name: fullName
+        }
       }
+    });
 
-      if (result.error) {
-        message.textContent = result.error.message;
-      } else if (!isLogin && !result.data.session) {
-        message.textContent =
-          "Account created! Please check your email to confirm your account.";
-      } else {
-        message.textContent = "Success!";
-        showAccount(result.data.user);
-      }
-    };
+    if (error) throw error;
 
-    document.getElementById("resetBtn").onclick = async () => {
-      const email = document.getElementById("email").value.trim();
-      if (!email) {
-        message.textContent = "Enter your email address first.";
-        return;
-      }
-      const { error } = await db.auth.resetPasswordForEmail(email);
-      message.textContent = error
-        ? error.message
-        : "Password reset link sent. Check your email.";
-    };
-
-    function showAccount(user) {
-      document.getElementById("authCard").style.display = "none";
-      document.getElementById("account").style.display = "block";
-      document.getElementById("userInfo").textContent =
-        "Logged in as: " + user.email;
+    if (data.session) {
+      message.textContent = "Account created successfully!";
+    } else {
+      message.textContent =
+        "Account created. Please check your email to verify it.";
     }
 
-    document.getElementById("logoutBtn").onclick = async () => {
-      const { error } = await db.auth.signOut();
-      if (error) {
-        message.textContent = error.message;
-        return;
-      }
-      document.getElementById("account").style.display = "none";
-      document.getElementById("authCard").style.display = "block";
-    };
+    message.style.color = "#168044";
 
-    async function checkSession() {
-      const { data } = await db.auth.getSession();
-      if (data.session) showAccount(data.session.user);
-    }
+  } catch (error) {
+    message.textContent = error.message;
+    message.style.color = "#B00020";
+  }
 
-    checkSession();
-  </script>
+  button.disabled = false;
+  button.textContent = "CREATE ACCOUNT";
+});
+
+/* LOGIN */
+
+document.getElementById("loginSubmit")
+.addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  const button = this.querySelector("button[type='submit']");
+  const message = document.getElementById("loginMessage");
+
+  const email = document.getElementById("loginEmail").value.trim();
+  const password = document.getElementById("loginPassword").value;
+
+  button.disabled = true;
+  button.textContent = "PLEASE WAIT...";
+  message.textContent = "";
+
+  try {
+    const { data, error } =
+      await supabaseClient.auth.signInWithPassword({
+        email: email,
+        password: password
+      });
+
+    if (error) throw error;
+
+    message.textContent = "Login successful! Welcome to RENTEDVILA.";
+    message.style.color = "#168044";
+
+  } catch (error) {
+    message.textContent = error.message;
+    message.style.color = "#B00020";
+  }
+
+  button.disabled = false;
+  button.textContent = "LOGIN";
+});
+</script>
+
 </body>
 </html>
