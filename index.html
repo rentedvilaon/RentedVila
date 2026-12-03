@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -59,7 +60,6 @@ body {
   font-weight: 900;
   margin: 0 1px;
   opacity: 0;
-
   background: linear-gradient(
     135deg,
     #80652F,
@@ -67,11 +67,9 @@ body {
     #B89552,
     #755725
   );
-
   background-clip: text;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
-
   filter: drop-shadow(1px 3px 2px #00000025);
   transform: translateY(-450px) rotate(25deg);
 }
@@ -85,16 +83,13 @@ body {
     opacity: 0;
     transform: translateY(-450px) rotate(25deg);
   }
-
   65% {
     opacity: 1;
     transform: translateY(14px) rotate(-8deg);
   }
-
   82% {
     transform: translateY(-7px) rotate(4deg);
   }
-
   100% {
     opacity: 1;
     transform: translateY(0) rotate(0);
@@ -202,7 +197,6 @@ body {
 .auth-box h2 {
   text-align: center;
   margin-top: 0;
-  color: var(--black);
   font-size: 23px;
 }
 
@@ -244,6 +238,11 @@ body {
 .submit-btn:hover {
   background: var(--gold);
   color: var(--black);
+}
+
+.submit-btn:disabled {
+  opacity: .6;
+  cursor: wait;
 }
 
 .back-btn {
@@ -294,7 +293,8 @@ body {
 <div class="container">
 
   <div class="logo-area">
-    <div class="logo" id="logo" title="Click to replay animation">
+
+    <div class="logo" id="logo">
       <span class="letter">R</span>
       <span class="letter">E</span>
       <span class="letter">N</span>
@@ -310,9 +310,11 @@ body {
     <div class="tagline">
       ROOM • RENTALS • STUDENTS • FAMILIES
     </div>
+
   </div>
 
   <div class="button-area" id="buttonArea">
+
     <button class="main-btn login-button"
       onclick="showForm('login')">
       LOGIN
@@ -322,15 +324,19 @@ body {
       onclick="showForm('signup')">
       SIGN UP
     </button>
+
   </div>
 
   <!-- LOGIN FORM -->
 
   <div class="auth-box" id="loginForm">
+
     <h2>Welcome Back</h2>
 
     <form id="loginSubmit">
+
       <label for="loginEmail">Email Address</label>
+
       <input
         id="loginEmail"
         type="email"
@@ -340,6 +346,7 @@ body {
       >
 
       <label for="loginPassword">Password</label>
+
       <input
         id="loginPassword"
         type="password"
@@ -351,22 +358,29 @@ body {
       <button class="submit-btn" type="submit">
         LOGIN
       </button>
+
     </form>
 
-    <div class="message" id="loginMessage"></div>
+    <div class="message" id="loginMessage"
+      aria-live="polite"></div>
 
-    <button class="back-btn" onclick="goBack()">
+    <button class="back-btn" type="button"
+      onclick="goBack()">
       ← Back
     </button>
+
   </div>
 
   <!-- SIGNUP FORM -->
 
   <div class="auth-box" id="signupForm">
+
     <h2>Create Account</h2>
 
     <form id="signupSubmit">
+
       <label for="fullName">Full Name</label>
+
       <input
         id="fullName"
         type="text"
@@ -376,6 +390,7 @@ body {
       >
 
       <label for="signupEmail">Email Address</label>
+
       <input
         id="signupEmail"
         type="email"
@@ -385,6 +400,7 @@ body {
       >
 
       <label for="signupPassword">Password</label>
+
       <input
         id="signupPassword"
         type="password"
@@ -397,13 +413,17 @@ body {
       <button class="submit-btn" type="submit">
         CREATE ACCOUNT
       </button>
+
     </form>
 
-    <div class="message" id="signupMessage"></div>
+    <div class="message" id="signupMessage"
+      aria-live="polite"></div>
 
-    <button class="back-btn" onclick="goBack()">
+    <button class="back-btn" type="button"
+      onclick="goBack()">
       ← Back
     </button>
+
   </div>
 
   <div class="footer">
@@ -413,25 +433,55 @@ body {
 </div>
 
 <script>
-/* SUPABASE CONNECTION */
+
+/* =================================
+   SUPABASE CONNECTION
+================================= */
 
 const SUPABASE_URL =
   "https://nktqxewtbueyxzlvjuym.supabase.co";
 
 const SUPABASE_KEY =
-  "sb_publishable_ENJUu-L6R2Su0W_SDY4zig_QToo3PVM";
+  "sb_publishable_ENJUu-R6S2ru0S_WDY4zig_QToo3PVM";
 
-const supabaseClient = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
+let supabaseClient = null;
 
-/* LOGO ANIMATION */
+function initializeSupabase() {
+
+  if (!window.supabase) {
+    console.error("Supabase SDK not loaded.");
+    return;
+  }
+
+  try {
+
+    supabaseClient = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY.trim()
+    );
+
+    console.log("Supabase client initialized.");
+
+  } catch (error) {
+
+    console.error("Supabase initialization error:", error);
+
+  }
+}
+
+initializeSupabase();
+
+
+/* =================================
+   LOGO ANIMATION
+================================= */
 
 const logo = document.getElementById("logo");
+
 const letters = document.querySelectorAll(".letter");
 
 function playLogoAnimation() {
+
   letters.forEach(letter => {
     letter.classList.remove("drop");
     letter.style.opacity = "0";
@@ -440,124 +490,235 @@ function playLogoAnimation() {
   void logo.offsetWidth;
 
   letters.forEach((letter, index) => {
+
     setTimeout(() => {
       letter.classList.add("drop");
     }, index * 180);
+
   });
+
 }
 
 window.addEventListener("load", playLogoAnimation);
+
 logo.addEventListener("click", playLogoAnimation);
 
-/* SHOW FORMS */
+
+/* =================================
+   SHOW LOGIN / SIGNUP
+================================= */
 
 function showForm(type) {
+
   document.getElementById("buttonArea").style.display = "none";
 
-  document.getElementById("loginForm").classList.remove("active");
-  document.getElementById("signupForm").classList.remove("active");
+  document.getElementById("loginForm")
+    .classList.remove("active");
 
-  if (type === "login") {
-    document.getElementById("loginForm").classList.add("active");
-  } else {
-    document.getElementById("signupForm").classList.add("active");
-  }
+  document.getElementById("signupForm")
+    .classList.remove("active");
+
+  document.getElementById(
+    type === "login" ? "loginForm" : "signupForm"
+  ).classList.add("active");
+
 }
 
 function goBack() {
-  document.getElementById("loginForm").classList.remove("active");
-  document.getElementById("signupForm").classList.remove("active");
+
+  document.getElementById("loginForm")
+    .classList.remove("active");
+
+  document.getElementById("signupForm")
+    .classList.remove("active");
 
   document.getElementById("buttonArea").style.display = "flex";
 
   document.getElementById("loginMessage").textContent = "";
+
   document.getElementById("signupMessage").textContent = "";
+
 }
 
-/* SIGN UP */
+
+/* =================================
+   CHECK SUPABASE CONNECTION
+================================= */
+
+function checkSupabase(message) {
+
+  if (!window.supabase) {
+
+    message.textContent =
+      "Supabase SDK not loaded. Check your internet connection.";
+
+    message.style.color = "#B00020";
+
+    return false;
+  }
+
+  if (!supabaseClient) {
+
+    message.textContent =
+      "Supabase connection failed. Check Project URL and Publishable Key.";
+
+    message.style.color = "#B00020";
+
+    return false;
+  }
+
+  return true;
+
+}
+
+
+/* =================================
+   SIGN UP
+================================= */
 
 document.getElementById("signupSubmit")
 .addEventListener("submit", async function(event) {
+
   event.preventDefault();
 
   const button = this.querySelector("button[type='submit']");
+
   const message = document.getElementById("signupMessage");
 
-  const fullName = document.getElementById("fullName").value.trim();
-  const email = document.getElementById("signupEmail").value.trim();
-  const password = document.getElementById("signupPassword").value;
+  if (!checkSupabase(message)) return;
+
+  const fullName =
+    document.getElementById("fullName").value.trim();
+
+  const email =
+    document.getElementById("signupEmail").value.trim();
+
+  const password =
+    document.getElementById("signupPassword").value;
 
   button.disabled = true;
+
   button.textContent = "PLEASE WAIT...";
+
   message.textContent = "";
 
   try {
-    const { data, error } = await supabaseClient.auth.signUp({
-      email: email,
-      password: password,
-      options: {
-        data: {
-          full_name: fullName
+
+    const { data, error } =
+      await supabaseClient.auth.signUp({
+
+        email: email,
+
+        password: password,
+
+        options: {
+          data: {
+            full_name: fullName
+          }
         }
-      }
-    });
+
+      });
 
     if (error) throw error;
 
     if (data.session) {
-      message.textContent = "Account created successfully!";
+
+      message.textContent =
+        "Account created successfully!";
+
     } else {
+
       message.textContent =
         "Account created. Please check your email to verify it.";
+
     }
 
     message.style.color = "#168044";
 
   } catch (error) {
-    message.textContent = error.message;
+
+    console.error("Signup error:", error);
+
+    message.textContent =
+      error.message || "Signup failed.";
+
     message.style.color = "#B00020";
+
+  } finally {
+
+    button.disabled = false;
+
+    button.textContent = "CREATE ACCOUNT";
+
   }
 
-  button.disabled = false;
-  button.textContent = "CREATE ACCOUNT";
 });
 
-/* LOGIN */
+
+/* =================================
+   LOGIN
+================================= */
 
 document.getElementById("loginSubmit")
 .addEventListener("submit", async function(event) {
+
   event.preventDefault();
 
   const button = this.querySelector("button[type='submit']");
+
   const message = document.getElementById("loginMessage");
 
-  const email = document.getElementById("loginEmail").value.trim();
-  const password = document.getElementById("loginPassword").value;
+  if (!checkSupabase(message)) return;
+
+  const email =
+    document.getElementById("loginEmail").value.trim();
+
+  const password =
+    document.getElementById("loginPassword").value;
 
   button.disabled = true;
+
   button.textContent = "PLEASE WAIT...";
+
   message.textContent = "";
 
   try {
-    const { data, error } =
+
+    const { error } =
       await supabaseClient.auth.signInWithPassword({
+
         email: email,
+
         password: password
+
       });
 
     if (error) throw error;
 
-    message.textContent = "Login successful! Welcome to RENTEDVILA.";
+    message.textContent =
+      "Login successful! Welcome to RENTEDVILA.";
+
     message.style.color = "#168044";
 
   } catch (error) {
-    message.textContent = error.message;
+
+    console.error("Login error:", error);
+
+    message.textContent =
+      error.message || "Login failed.";
+
     message.style.color = "#B00020";
+
+  } finally {
+
+    button.disabled = false;
+
+    button.textContent = "LOGIN";
+
   }
 
-  button.disabled = false;
-  button.textContent = "LOGIN";
 });
+
 </script>
 
 </body>
